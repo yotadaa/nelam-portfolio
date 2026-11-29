@@ -22,7 +22,9 @@ For offline viewing, open `index.html` in a browser with JavaScript enabled. Loc
 
 Home and Archive place captions and a soft sage light over the supplied activity collage. The Archive image opens at full size without the overlay and is followed by five selected details.
 
-Every hero combines a scenery image with a separate transparent WebP foreground. Scrolling shifts the two layers at different speeds. A fine pointer adds a small sideways movement. The images stay still when reduced motion is enabled. The Home lens can be steered with the arrow keys or its button.
+Every hero combines a scenery image with a separate transparent WebP foreground. Scrolling shifts the two layers at different speeds while the hero is visible. The sage colors are baked into the artwork. On Home, the lens magnifies the fern under the pointer and can also be steered with its button or arrow keys.
+
+Select **Pause scenery motion** in any hero for a still view. The site remembers the choice where browser storage is available. The operating system’s reduced-motion setting also enables the still view.
 
 Scenic illustrations were generated for this site. The portfolio is a narrative demo. The internship anecdote, team inventory, seminar duties, writing titles and story details use replaceable fictional data. The email and CV are drafts.
 
