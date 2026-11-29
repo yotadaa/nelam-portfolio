@@ -666,6 +666,9 @@ button { font: inherit; }
 .contact-section > div { border-top: 1px solid var(--rule); padding-top: 1.35rem; }
 .contact-section .display { font-size: clamp(1.85rem, 3.6vw, 3.45rem); margin-bottom: .8rem; }
 .contact-address { font-size: clamp(1.15rem, 2.7vw, 2.2rem); font-weight: 700; overflow-wrap: anywhere; }
+.contact-address a { color: inherit; text-decoration: none; }
+.contact-address a:hover, .contact-address a:focus-visible { text-decoration: underline; text-underline-offset: .18em; }
+.contact-social { margin-top: .9rem; }
 .contact-section .actions, .contact-section [data-copy] { margin-top: 1.2rem; }
 .copy-status:not(:empty) { margin-top: .65rem; color: var(--muted); }
 

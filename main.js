@@ -283,14 +283,14 @@ function setUpCopy(button) {
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(address.textContent.trim());
-      status.textContent = 'Example address copied.';
+      status.textContent = 'Email address copied.';
     } catch {
       const selection = window.getSelection();
       const range = document.createRange();
       range.selectNodeContents(address);
       selection.removeAllRanges();
       selection.addRange(range);
-      status.textContent = 'Example address selected. Use your device’s copy command.';
+      status.textContent = 'Email address selected. Use your device’s copy command.';
     }
   });
 }
