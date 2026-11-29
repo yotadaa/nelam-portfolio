@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title" color="#d0e2aa">
+  <title id="title">Nelam Zahra</title>
+  <rect width="48" height="48" rx="11" fill="#20372c"/>
+  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+    <path d="M35.5 7.6A20 20 0 1 0 44 24"/>
+  </g>
+  <path fill="currentColor" d="M11.8 32.1C10.6 19.9 20.9 12 39 9.6c-.9 15.3-8.1 25.4-20.9 25.2 4-6.2 9.3-12.5 16.2-18.5-9.9 6.2-16.2 12.4-21.5 20.9l-2.4-1.4z"/>
+</svg>
