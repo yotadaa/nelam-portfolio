@@ -60,6 +60,7 @@ function setUpScenery(hero) {
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const back = hero.querySelector('.scene-backdrop');
   const front = hero.querySelector('.scene-subject, .fern-img');
+  const glow = hero.querySelector('[data-light-glow]');
   const toggle = hero.querySelector('[data-motion-control]');
   const optics = hero.querySelector('[data-optics]');
   const lens = optics?.querySelector('.lens-ring');
@@ -68,76 +69,179 @@ function setUpScenery(hero) {
   const fernHeight = optics ? Number(front.getAttribute('height')) : 0;
   const magnification = 1.25;
   const desk = hero.classList.contains('scene-desk');
+  const foliage = Boolean(front && (front.classList.contains('scene-canopy') || front.classList.contains('scene-botanical')));
   const stops = [[.58, .47], [.73, .34], [.40, .61]];
   let stop = 0;
-  let [focusX, focusY] = stops[0];
+  let [targetFocusX, targetFocusY] = stops[0];
   let pointer = null;
   let drag = null;
   let size = null;
   let frame = 0;
+  let lastTime = 0;
   let visible = true;
   let running = false;
   let paused = false;
+
+  const cur = {
+    bx: 0, by: 0,
+    fx: 0, fy: 0, fr: 0, fs: 1,
+    gx: 0, gy: 0,
+    lx: targetFocusX, ly: targetFocusY
+  };
+
   function restorePreference() {
     try { paused = localStorage.getItem('nelam-scenery') === 'still'; } catch {}
   }
   restorePreference();
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const damp = (value, target, speed, dt) => value + (target - value) * (1 - Math.exp(-speed * dt));
 
-  function translate(element, x, y) {
-    const value = 'translate(' + Math.round(x) + 'px, ' + Math.round(y) + 'px)';
-    if (element.style.transform !== value) element.style.transform = value;
+  function setTransform(element, value) {
+    if (element && element.style.transform !== value) element.style.transform = value;
   }
 
-  function paint() {
+  function measure() {
+    const box = hero.getBoundingClientRect();
+    const plate = optics?.getBoundingClientRect();
+    size = { left: box.left, top: box.top + window.scrollY, width: box.width, height: box.height };
+    if (plate) {
+      size.plate = { left: plate.left, top: plate.top + window.scrollY, width: plate.width, height: plate.height };
+      size.radius = lens.offsetWidth / 2;
+      const scale = .92 * Math.min(plate.width / fernWidth, plate.height / fernHeight);
+      size.lensWidth = fernWidth * scale * magnification;
+      size.lensHeight = fernHeight * scale * magnification;
+      lens.style.backgroundSize = size.lensWidth.toFixed(2) + 'px ' + size.lensHeight.toFixed(2) + 'px';
+      optics.classList.add('lens-ready');
+    }
+  }
+
+  function paint(now) {
     frame = 0;
     if (document.hidden || !visible) return;
-    // Read geometry once per layout change. Scroll and pointer events only queue this frame.
-    if (!size) {
-      const box = hero.getBoundingClientRect();
-      const plate = optics?.getBoundingClientRect();
-      size = { left: box.left, top: box.top + window.scrollY, width: box.width, height: box.height };
-      if (plate) {
-        size.plate = { left: plate.left, top: plate.top + window.scrollY, width: plate.width, height: plate.height };
-        size.radius = lens.offsetWidth / 2;
-        const scale = .92 * Math.min(plate.width / fernWidth, plate.height / fernHeight);
-        size.lensWidth = fernWidth * scale * magnification;
-        size.lensHeight = fernHeight * scale * magnification;
-        lens.style.backgroundSize = size.lensWidth + 'px ' + size.lensHeight + 'px';
-        optics.classList.add('lens-ready');
+    if (!size) measure();
+
+    const dt = lastTime ? Math.min((now - lastTime) / 1000, .05) : .016;
+    lastTime = now;
+    const t = now * .001;
+    const isFine = fine.matches;
+    const still = paused || motion.matches;
+    const hasIdle = running && isFine && (foliage || Boolean(optics));
+    const y = window.scrollY;
+
+    // Normalized pointer coordinates (-1..1) on fine pointers only; touch stays calm.
+    const hasPointer = running && pointer && isFine && !pointer.touch;
+    const px = hasPointer ? clamp((pointer.x - size.left) / size.width * 2 - 1, -1, 1) : 0;
+    const py = hasPointer ? clamp((pointer.y + y - size.top) / size.height * 2 - 1, -1, 1) : 0;
+
+    // Restrained scroll parallax; minimal on grounded desk scenes.
+    const maxTravel = desk ? 9 : (optics ? 20 : 22);
+    const travel = running && isFine ? clamp((y - size.top) * .09, 0, maxTravel) : 0;
+
+    // Compute per-layer targets with distinct depth factors and organic idle sway.
+    let tbx = 0, tby = 0, tfx = 0, tfy = 0, tfr = 0, tfs = 1, tgx = 0, tgy = 0;
+
+    if (running && isFine) {
+      tbx = px * (desk ? -3.5 : -5);
+      tby = travel + py * (desk ? -1.5 : -3);
+
+      if (foliage) {
+        const swayX = Math.sin(t * .42) * 3.8 + Math.sin(t * .93 + 1.1) * 1.4;
+        const swayY = Math.cos(t * .36 + .5) * 2.6 + Math.sin(t * .78) * 1.0;
+        const swayRot = Math.sin(t * .38 + .7) * 1.3 + Math.cos(t * .84) * .42;
+        const swayScale = 1 + Math.sin(t * .29) * .011;
+        tfx = px * 13 + swayX;
+        tfy = py * 7 - travel * .42 + swayY;
+        tfr = swayRot + px * 1.1;
+        tfs = swayScale;
+      } else if (optics) {
+        // Translation-only breathing on the specimen so lens magnification stays exact.
+        const driftX = Math.sin(t * .39) * 2.4 + Math.cos(t * .82) * .8;
+        const driftY = Math.cos(t * .33 + .6) * 1.8;
+        tfx = px * 9 + driftX;
+        tfy = py * 5.5 - travel * .36 + driftY;
+      } else if (desk) {
+        // Desk objects stay grounded with a quiet perspective shift only.
+        tfx = px * 3;
+        tfy = py * 1.5 - travel * .14;
+      }
+
+      if (glow) {
+        const glowIdleX = hasIdle ? Math.sin(t * .28) * 14 : 0;
+        const glowIdleY = hasIdle ? Math.cos(t * .24 + .8) * 10 : 0;
+        tgx = hasPointer ? clamp((px - .48) * size.width * .18, -145, 95) : glowIdleX;
+        tgy = hasPointer ? clamp((py + .48) * size.height * .18, -75, 110) : glowIdleY;
       }
     }
-    const y = window.scrollY;
-    const travel = running ? clamp((y - size.top) * .10, 0, desk ? 11 : 25) : 0;
-    const px = running && pointer && fine.matches && !pointer.touch
-      ? clamp((pointer.x - size.left) / size.width * 2 - 1, -1, 1) : 0;
-    const py = running && pointer && fine.matches && !pointer.touch
-      ? clamp((pointer.y + y - size.top) / size.height * 2 - 1, -1, 1) : 0;
-    const frontX = Math.round(px * 9);
-    const frontY = Math.round(py * 5 - travel * .48);
-    translate(back, 0, travel);
-    translate(front, frontX, frontY);
+
+    if (lens && pointer?.lens) {
+      const plate = size.plate;
+      targetFocusX = clamp((pointer.x - plate.left) / plate.width, .07, .93);
+      targetFocusY = clamp((pointer.y + y - plate.top) / plate.height, .07, .93);
+    }
+
+    // Ease toward targets with layered physical inertia, or snap cleanly when still.
+    if (still) {
+      cur.bx = cur.by = cur.fx = cur.fy = cur.fr = cur.gx = cur.gy = 0;
+      cur.fs = 1;
+      cur.lx = targetFocusX;
+      cur.ly = targetFocusY;
+    } else {
+      cur.bx = damp(cur.bx, tbx, 4.4, dt);
+      cur.by = damp(cur.by, tby, 4.4, dt);
+      cur.fx = damp(cur.fx, tfx, foliage ? 3.5 : 4.8, dt);
+      cur.fy = damp(cur.fy, tfy, foliage ? 3.5 : 4.8, dt);
+      cur.fr = damp(cur.fr, tfr, 3.2, dt);
+      cur.fs = damp(cur.fs, tfs, 3.2, dt);
+      cur.gx = damp(cur.gx, tgx, 2.1, dt);
+      cur.gy = damp(cur.gy, tgy, 2.1, dt);
+      cur.lx = damp(cur.lx, targetFocusX, 11, dt);
+      cur.ly = damp(cur.ly, targetFocusY, 11, dt);
+    }
+
+    setTransform(back, 'translate3d(' + cur.bx.toFixed(2) + 'px, ' + cur.by.toFixed(2) + 'px, 0)');
+    if (front) {
+      const frontTransform = foliage
+        ? 'translate3d(' + cur.fx.toFixed(2) + 'px, ' + cur.fy.toFixed(2) + 'px, 0) rotate(' + cur.fr.toFixed(3) + 'deg) scale(' + cur.fs.toFixed(4) + ')'
+        : 'translate3d(' + cur.fx.toFixed(2) + 'px, ' + cur.fy.toFixed(2) + 'px, 0)';
+      setTransform(front, frontTransform);
+    }
+    if (glow) {
+      setTransform(glow, 'translate3d(' + cur.gx.toFixed(2) + 'px, ' + cur.gy.toFixed(2) + 'px, 0)');
+    }
 
     if (lens) {
       const plate = size.plate;
-      if (pointer?.lens) {
-        focusX = clamp((pointer.x - plate.left) / plate.width, .07, .93);
-        focusY = clamp((pointer.y + y - plate.top) / plate.height, .07, .93);
-      }
-      const cx = focusX * plate.width;
-      const cy = focusY * plate.height;
-      translate(lens, cx - size.radius, cy - size.radius);
+      const cx = cur.lx * plate.width;
+      const cy = cur.ly * plate.height;
+      setTransform(lens, 'translate3d(' + (cx - size.radius).toFixed(2) + 'px, ' + (cy - size.radius).toFixed(2) + 'px, 0)');
       // Sample the point directly beneath the center of the lens.
-      const bx = size.radius - size.lensWidth / 2 - (cx - plate.width / 2 - frontX) * magnification;
-      const by = size.radius - size.lensHeight / 2 - (cy - plate.height / 2 - frontY) * magnification;
-      const position = Math.round(bx) + 'px ' + Math.round(by) + 'px';
+      const bx = size.radius - size.lensWidth / 2 - (cx - plate.width / 2 - cur.fx) * magnification;
+      const by = size.radius - size.lensHeight / 2 - (cy - plate.height / 2 - cur.fy) * magnification;
+      const position = bx.toFixed(2) + 'px ' + by.toFixed(2) + 'px';
       if (lens.style.backgroundPosition !== position) lens.style.backgroundPosition = position;
+    }
+
+    // Keep animating only while idle motion is active or eased layers have not yet settled.
+    const settled =
+      Math.abs(cur.bx - tbx) < .03 && Math.abs(cur.by - tby) < .03 &&
+      Math.abs(cur.fx - tfx) < .03 && Math.abs(cur.fy - tfy) < .03 &&
+      Math.abs(cur.fr - tfr) < .01 && Math.abs(cur.fs - tfs) < .0004 &&
+      Math.abs(cur.gx - tgx) < .06 && Math.abs(cur.gy - tgy) < .06 &&
+      Math.abs(cur.lx - targetFocusX) < .0005 && Math.abs(cur.ly - targetFocusY) < .0005;
+
+    if (!still && (hasIdle || !settled)) {
+      frame = requestAnimationFrame(paint);
+    } else {
+      lastTime = 0;
     }
   }
 
   function schedule() {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(paint);
+    if (!frame && visible && !document.hidden) {
+      lastTime = 0;
+      frame = requestAnimationFrame(paint);
+    }
   }
 
   function resize() {
@@ -178,6 +282,7 @@ function setUpScenery(hero) {
         drag = null;
         cancelAnimationFrame(frame);
         frame = 0;
+        lastTime = 0;
       }
     }
     schedule();
@@ -194,7 +299,10 @@ function setUpScenery(hero) {
     preferenceChanged();
   });
   motion.addEventListener('change', preferenceChanged);
-  fine.addEventListener('change', clearPointer);
+  fine.addEventListener('change', () => {
+    clearPointer();
+    sync();
+  });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pageshow', () => {
     restorePreference();
@@ -239,7 +347,7 @@ function setUpScenery(hero) {
     lensButton.addEventListener('click', () => {
       pointer = null;
       stop = (stop + 1) % stops.length;
-      [focusX, focusY] = stops[stop];
+      [targetFocusX, targetFocusY] = stops[stop];
       schedule();
     });
     const steps = { ArrowLeft: [-.07, 0], ArrowRight: [.07, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] };
@@ -248,8 +356,8 @@ function setUpScenery(hero) {
       event.preventDefault();
       pointer = null;
       const [dx, dy] = steps[event.key];
-      focusX = clamp(focusX + dx, .07, .93);
-      focusY = clamp(focusY + dy, .07, .93);
+      targetFocusX = clamp(targetFocusX + dx, .07, .93);
+      targetFocusY = clamp(targetFocusY + dy, .07, .93);
       schedule();
     });
   }

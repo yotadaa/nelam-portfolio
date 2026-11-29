@@ -13,6 +13,7 @@
   <title>Nelam Zahra | Field and Laboratory Work</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./scenery.css">
   <script src="./main.js" defer></script>
 </head>
 <body>
@@ -30,7 +31,14 @@
 
     <section class="hero dark" aria-labelledby="hero-title" data-landscape>
       <div class="landscape" aria-hidden="true">
-        <img class="scene-backdrop" src="./assets/river-canopy.webp" alt="" width="1680" height="840" fetchpriority="high" decoding="async">
+        <img class="scene-backdrop" src="./assets/river-canopy.webp" alt="" width="1680" height="840" fetchpriority="high">
+        <div class="scene-light">
+          <span class="light-shaft light-shaft-a"></span>
+          <span class="light-shaft light-shaft-b"></span>
+          <span class="light-glow" data-light-glow></span>
+          <span class="light-haze"></span>
+          <span class="light-motes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
       </div>
       <div class="wrap hero-inner">
         <div class="hero-copy">
@@ -48,7 +56,7 @@
         <div class="hero-scene" data-scene>
           <div class="optics" data-optics>
             <div class="optics-plate" aria-hidden="true">
-              <img class="fern-img" src="./assets/scene-fern.webp" alt="" width="1100" height="739" decoding="async">
+              <img class="fern-img" src="./assets/scene-fern.webp" alt="" width="1100" height="739">
             </div>
             <div class="optics-ring" aria-hidden="true"><i></i></div>
             <div class="lens-ring" aria-hidden="true"></div>

@@ -164,72 +164,7 @@ button { font: inherit; }
 }
 .text-link:hover, .breadcrumb:hover { text-decoration-thickness: 2px; }
 
-.hero {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 74% 50%, #385840, var(--ink) 61%);
-}
-.landscape {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  isolation: isolate;
-  pointer-events: none;
-}
-.scene-backdrop {
-  position: absolute;
-  inset: -54px -8px;
-  width: calc(100% + 16px);
-  height: calc(100% + 108px);
-  max-width: none;
-  object-fit: cover;
-  object-position: 65% 48%;
-}
-.scene-subject {
-  position: absolute;
-  z-index: 1;
-  right: max(var(--gutter), calc((100vw - 83rem) / 2));
-  bottom: 3%;
-  width: min(44vw, 48rem);
-  height: 70%;
-  object-fit: contain;
-  object-position: center bottom;
-}
-.scene-botanical {
-  right: -5vw;
-  bottom: -13%;
-  width: min(57vw, 66rem);
-  height: 116%;
-}
-.scene-canopy {
-  top: -17%;
-  right: -4vw;
-  height: 112%;
-  width: min(62vw, 75rem);
-  object-position: right top;
-}
-.scene-glassware { height: 72%; }
-.scene-notebook, .scene-manuscript { scale: 1 .66; transform-origin: center bottom; }
-.river-intro .scene-canopy { top: -37%; right: -8vw; width: min(54vw, 60rem); }
-.scene-desk .scene-backdrop { object-position: 70% 78%; }
-.landscape::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: -4% 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 37% 52% at 82% 14%, rgb(255 233 175 / .26), rgb(227 235 187 / .11) 45%, transparent 92%);
-}
-.landscape::after {
-  z-index: 2;
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #172a20 2%, rgb(23 42 32 / .94) 22%, rgb(23 42 32 / .8) 45%, rgb(23 42 32 / .16) 76%), linear-gradient(0deg, rgb(23 42 32 / .58), transparent 31%);
-}
-.scenic-intro { position: relative; overflow: hidden; }
-.scenic-intro .page-inner { position: relative; padding-block: clamp(2.1rem, 4.4vw, 4rem) clamp(3.8rem, 7vw, 7.5rem); }
-.scenic-intro .page-lead { max-width: min(46ch, 50%); color: var(--white); }
+/* Scenic backdrop, subjects, and ambient light rules live in scenery.css. */
 .hero-inner {
   position: relative;
   display: grid;
@@ -653,7 +588,6 @@ button { font: inherit; }
   justify-content: flex-end;
   min-height: clamp(27rem, 62svh, 46rem);
 }
-.archive-intro .scene-backdrop { object-position: center 56%; }
 .archive-intro .page-lead { max-width: 41ch; }
 .archive-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
 .archive-figure { min-width: 0; }
@@ -755,16 +689,6 @@ button { font: inherit; }
   .role-plates { gap: 2rem; }
   .role-plates img { aspect-ratio: 1.8; }
   .illustrated-story + .illustrated-story figure, .illustrated-story + .illustrated-story .story-text { grid-area: auto; }
-  .scenic-intro .page-lead { max-width: min(43ch, 100%); }
-  .scenic-intro .page-inner { padding-top: clamp(7rem, 25vw, 11rem); }
-  .scenic-intro .landscape::after { background: linear-gradient(0deg, #172a20 2%, rgb(23 42 32 / .94) 42%, rgb(23 42 32 / .22) 86%); }
-  .scene-subject { inset: -.2rem 0 auto auto; width: min(75vw, 27rem); height: clamp(9rem, 32vw, 16rem); }
-  .scene-botanical, .scene-canopy { inset: -5% -9% auto auto; width: 76vw; height: 58%; }
-  .river-intro .scene-canopy { top: -11%; right: -15%; width: 81vw; }
-  .scene-desk .landscape { bottom: auto; height: clamp(11rem, 37vw, 18rem); }
-  .scenic-intro.scene-desk .landscape::after { background: linear-gradient(0deg, var(--ink), transparent 30%), linear-gradient(90deg, rgb(32 55 44 / .7), transparent 75%); }
-  .scene-desk .page-inner { padding-top: clamp(8.5rem, 29vw, 13rem); }
-  .hero .landscape::after { background: linear-gradient(0deg,#172a20 3%,rgb(23 42 32 / .95) 51%,rgb(23 42 32 / .8) 68%,rgb(23 42 32 / .17) 95%); }
   .story-grid { gap: 1.5rem; }
   .method-grid { grid-template-columns: minmax(5rem, .35fr) minmax(0, 1fr); gap: 1rem; }
   .tube-stage { min-height: 13.5rem; }
